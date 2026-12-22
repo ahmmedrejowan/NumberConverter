@@ -8,8 +8,7 @@ name: CI
 # CI is deliberately NOT a required status check on master. It reports; it does
 # not gate the merge button.
 on:
-  push:
-    branches: [master, v1]
+  workflow_dispatch:
   pull_request:
     branches: [master, v1]
 
