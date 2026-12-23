@@ -1,5 +1,6 @@
 package com.rejowan.numberconverter.presentation.converter
 
+import com.rejowan.numberconverter.util.NumberInput
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rejowan.numberconverter.data.local.datastore.PreferencesManager
@@ -73,10 +74,8 @@ class ConverterViewModel(
     }
 
     fun onInputChanged(input: String) {
-        // Filter here rather than in the screen so the Converter and Calculator
-        // share one definition of "what may be typed for this base" — and so a
-        // paste containing newlines can never reach state.
-        val filtered = _uiState.value.fromBase.filterInput(input)
+        // Read here rather than in the screen so the Converter and Calculator agree.
+        val filtered = NumberInput.read(_uiState.value.input, input)
         _uiState.update { it.copy(input = filtered, validationError = null, explanation = null) }
         _inputFlow.value = filtered
     }

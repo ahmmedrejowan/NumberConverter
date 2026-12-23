@@ -1,5 +1,6 @@
 package com.rejowan.numberconverter.presentation.calculator
 
+import com.rejowan.numberconverter.util.NumberInput
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rejowan.numberconverter.data.converter.BaseConverter
@@ -44,14 +45,20 @@ class CalculatorViewModel(
     }
 
     fun onInput1Changed(input: String) {
-        val filtered = _uiState.value.input1Base.filterInput(input)
-        _uiState.update { it.copy(input1 = filtered, validation1Error = null, explanation = null) }
+        val filtered = NumberInput.read(_uiState.value.input1, input)
+        val error = strangeCharacter(filtered, _uiState.value.input1Base)
+        _uiState.update {
+            it.copy(input1 = filtered, validation1Error = error, output = if (error != null) "" else it.output, explanation = null)
+        }
         triggerCalculation()
     }
 
     fun onInput2Changed(input: String) {
-        val filtered = _uiState.value.input2Base.filterInput(input)
-        _uiState.update { it.copy(input2 = filtered, validation2Error = null, explanation = null) }
+        val filtered = NumberInput.read(_uiState.value.input2, input)
+        val error = strangeCharacter(filtered, _uiState.value.input2Base)
+        _uiState.update {
+            it.copy(input2 = filtered, validation2Error = error, output = if (error != null) "" else it.output, explanation = null)
+        }
         triggerCalculation()
     }
 
@@ -93,6 +100,13 @@ class CalculatorViewModel(
             )
         }
         triggerCalculation()
+    }
+
+    // Said at once, also while the other number is still empty. Half-typed numbers such as
+    // "-" wait for the calculation.
+    private fun strangeCharacter(input: String, base: NumberBase): String? {
+        val strange = BaseConverter.splitSign(input).second.firstOrNull { it != '.' && !base.isValidChar(it) }
+        return strange?.let { "Invalid ${base.displayName} number: '$it'" }
     }
 
     private fun triggerCalculation() {

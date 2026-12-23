@@ -1,5 +1,6 @@
 package com.rejowan.numberconverter.data.converter
 
+import com.rejowan.numberconverter.util.NumberInput
 import com.rejowan.numberconverter.data.local.datastore.PreferencesManager
 import com.rejowan.numberconverter.data.repository.ConverterRepositoryImpl
 import com.rejowan.numberconverter.domain.model.NumberBase
@@ -33,7 +34,7 @@ class NegativeNumbersTest {
 
     @Test
     fun `typing a minus keeps it, and only at the front is it a number`() {
-        assertEquals("-5", NumberBase.DECIMAL.filterInput("\u22125"))
+        assertEquals("-5", NumberInput.read("", "\u22125"))
         assertFalse(BaseConverter.isValidInput("5-3", NumberBase.DECIMAL))
         assertFalse(BaseConverter.isValidInput("-", NumberBase.DECIMAL))
     }

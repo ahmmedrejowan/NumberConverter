@@ -167,31 +167,30 @@ class ConverterViewModelTest {
     }
 
     @Test
-    fun `onInputChanged strips characters invalid for the current base`() = runTest {
+    fun `onInputChanged keeps characters invalid for the base, to report them`() = runTest {
         stubValidationRejects()
 
-        // fromBase defaults to DECIMAL, so letters must never reach state.
         viewModel.onInputChanged("12A3B")
+
+        assertEquals("12A3B", viewModel.uiState.value.input)
+    }
+
+    @Test
+    fun `onInputChanged reads points used for grouping in a paste`() = runTest {
+        stubValidationRejects()
+
+        viewModel.onInputChanged("1.2.3")
 
         assertEquals("123", viewModel.uiState.value.input)
     }
 
     @Test
-    fun `onInputChanged keeps only the first decimal point`() = runTest {
-        stubValidationRejects()
-
-        viewModel.onInputChanged("1.2.3")
-
-        assertEquals("1.23", viewModel.uiState.value.input)
-    }
-
-    @Test
-    fun `onInputChanged strips newlines from a pasted value`() = runTest {
+    fun `onInputChanged keeps a line break inside a pasted value, to report it`() = runTest {
         stubValidationRejects()
 
         viewModel.onInputChanged("12\n34")
 
-        assertEquals("1234", viewModel.uiState.value.input)
+        assertEquals("12\n34", viewModel.uiState.value.input)
     }
 
     @Test
