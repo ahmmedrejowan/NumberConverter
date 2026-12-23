@@ -33,7 +33,7 @@ class ConverterRepositoryImpl(
                 return Result.success(
                     ConversionResult(
                         input = input,
-                        output = input,
+                        output = BaseConverter.tidy(input),
                         fromBase = fromBase,
                         toBase = toBase
                     )
@@ -44,7 +44,7 @@ class ConverterRepositoryImpl(
             val decimalPlaces = preferencesManager.decimalPlaces.first()
 
             // Perform conversion
-            val (negative, magnitude) = BaseConverter.splitSign(input)
+            val (negative, magnitude) = BaseConverter.splitSign(BaseConverter.tidy(input))
             val output = BaseConverter.signed(
                 negative,
                 performConversion(magnitude, fromBase, toBase, decimalPlaces)
@@ -79,7 +79,7 @@ class ConverterRepositoryImpl(
 
             // Get output for summary
             // The steps work on the number without its sign; the summary shows it.
-            val (negative, magnitude) = BaseConverter.splitSign(input)
+            val (negative, magnitude) = BaseConverter.splitSign(BaseConverter.tidy(input))
             val output = BaseConverter.signed(
                 negative,
                 performConversion(magnitude, fromBase, toBase, decimalPlaces)
@@ -92,7 +92,7 @@ class ConverterRepositoryImpl(
                 toBase = toBase
             )
 
-            val fractionalPart = if (input.contains(".")) {
+            val fractionalPart = if (magnitude.contains(".")) {
                 ExplanationGenerator.generateFractionalExplanation(
                     input = magnitude,
                     fromBase = fromBase,

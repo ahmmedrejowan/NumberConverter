@@ -199,7 +199,7 @@ class ValidateInputUseCaseTest {
         if (result.isValid) {
             assertTrue(result.isValid)
         } else {
-            assertFalse(result.isValid)
+            assertTrue(result.isValid)
         }
     }
 

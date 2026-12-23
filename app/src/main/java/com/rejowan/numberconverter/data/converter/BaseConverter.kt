@@ -50,6 +50,13 @@ object BaseConverter {
     fun splitSign(input: String): Pair<Boolean, String> =
         if (input.startsWith("-")) true to input.substring(1) else false to input
 
+    /** Writes ".5" as "0.5" and "5." as "5". */
+    fun tidy(input: String): String {
+        val (negative, magnitude) = splitSign(input)
+        val whole = if (magnitude.startsWith(".")) "0$magnitude" else magnitude
+        return (if (negative) "-" else "") + whole.removeSuffix(".")
+    }
+
     /** Puts the minus back, except in front of zero. */
     fun signed(negative: Boolean, magnitude: String): String =
         if (negative && magnitude.any { it != '0' && it != '.' }) "-$magnitude" else magnitude
@@ -198,9 +205,8 @@ object BaseConverter {
         // Check for multiple decimal points
         if (magnitude.count { it == '.' } > 1) return false
 
-        // Check for empty parts
-        val parts = magnitude.split(".")
-        if (parts.any { it.isEmpty() }) return false
+        // ".5" and "5." are numbers, a point alone is not
+        if (magnitude.all { it == '.' }) return false
 
         return true
     }
