@@ -32,6 +32,7 @@ enum class NumberBase(
         var seenPoint = false
         for (char in raw) {
             when {
+                (char == '-' || char == '\u2212') && out.isEmpty() -> out.append('-')
                 char == '.' && !seenPoint -> {
                     out.append(char)
                     seenPoint = true

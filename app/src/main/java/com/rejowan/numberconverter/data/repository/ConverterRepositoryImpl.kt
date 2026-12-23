@@ -44,7 +44,11 @@ class ConverterRepositoryImpl(
             val decimalPlaces = preferencesManager.decimalPlaces.first()
 
             // Perform conversion
-            val output = performConversion(input, fromBase, toBase, decimalPlaces)
+            val (negative, magnitude) = BaseConverter.splitSign(input)
+            val output = BaseConverter.signed(
+                negative,
+                performConversion(magnitude, fromBase, toBase, decimalPlaces)
+            )
 
             Result.success(
                 ConversionResult(
@@ -74,18 +78,23 @@ class ConverterRepositoryImpl(
             val decimalPlaces = preferencesManager.decimalPlaces.first()
 
             // Get output for summary
-            val output = performConversion(input, fromBase, toBase, decimalPlaces)
+            // The steps work on the number without its sign; the summary shows it.
+            val (negative, magnitude) = BaseConverter.splitSign(input)
+            val output = BaseConverter.signed(
+                negative,
+                performConversion(magnitude, fromBase, toBase, decimalPlaces)
+            )
 
             // Generate explanations
             val integralPart = ExplanationGenerator.generateIntegralExplanation(
-                input = input,
+                input = magnitude,
                 fromBase = fromBase,
                 toBase = toBase
             )
 
             val fractionalPart = if (input.contains(".")) {
                 ExplanationGenerator.generateFractionalExplanation(
-                    input = input,
+                    input = magnitude,
                     fromBase = fromBase,
                     toBase = toBase,
                     decimalPlaces = decimalPlaces

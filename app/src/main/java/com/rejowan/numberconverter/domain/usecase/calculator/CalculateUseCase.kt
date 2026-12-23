@@ -18,13 +18,8 @@ class CalculateUseCase {
         decimalPlaces: Int = 15
     ): Result<String> {
         return try {
-            // Convert both inputs to decimal (base 10)
-            val (integral1, fractional1) = BaseConverter.toBaseTen(input1, input1Base)
-            val (integral2, fractional2) = BaseConverter.toBaseTen(input2, input2Base)
-
-            // Combine integral and fractional parts into BigDecimal for arithmetic
-            val value1 = combineToBigDecimal(integral1, fractional1)
-            val value2 = combineToBigDecimal(integral2, fractional2)
+            val value1 = BaseConverter.toSignedDecimal(input1, input1Base)
+            val value2 = BaseConverter.toSignedDecimal(input2, input2Base)
 
             // Perform the arithmetic operation
             val result = when (operation) {
@@ -44,18 +39,6 @@ class CalculateUseCase {
             Result.success(output)
         } catch (e: Exception) {
             Result.failure(e)
-        }
-    }
-
-    private fun combineToBigDecimal(
-        integral: java.math.BigInteger,
-        fractional: BigDecimal?
-    ): BigDecimal {
-        val integralDecimal = BigDecimal(integral)
-        return if (fractional != null) {
-            integralDecimal.add(fractional)
-        } else {
-            integralDecimal
         }
     }
 

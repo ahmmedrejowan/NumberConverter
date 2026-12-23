@@ -27,11 +27,8 @@ object CalculatorExplanationGenerator {
         result: String
     ): CalculatorExplanation {
         // Convert inputs to decimal for explanation
-        val (integral1, fractional1) = BaseConverter.toBaseTen(input1, input1Base)
-        val (integral2, fractional2) = BaseConverter.toBaseTen(input2, input2Base)
-
-        val decimal1 = combineToBigDecimal(integral1, fractional1)
-        val decimal2 = combineToBigDecimal(integral2, fractional2)
+        val decimal1 = BaseConverter.toSignedDecimal(input1, input1Base)
+        val decimal2 = BaseConverter.toSignedDecimal(input2, input2Base)
 
         // Generate explanations for each step
         val input1Conversion = if (input1Base != NumberBase.DECIMAL) {
@@ -85,7 +82,8 @@ object CalculatorExplanationGenerator {
         steps.add(Step(stepNumber = 1, description = stepDescription))
 
         // Show positional notation
-        val parts = input.uppercase().split(".")
+        // The digits are worked out without the sign; the value shown has it.
+        val parts = BaseConverter.splitSign(input).second.uppercase().split(".")
         val integral = parts[0]
         val calculations = mutableListOf<String>()
 
@@ -265,18 +263,6 @@ object CalculatorExplanationGenerator {
                 append(result)
             }
             append(" (${outputBase.displayName})")
-        }
-    }
-
-    private fun combineToBigDecimal(
-        integral: java.math.BigInteger,
-        fractional: BigDecimal?
-    ): BigDecimal {
-        val integralDecimal = BigDecimal(integral)
-        return if (fractional != null) {
-            integralDecimal.add(fractional)
-        } else {
-            integralDecimal
         }
     }
 

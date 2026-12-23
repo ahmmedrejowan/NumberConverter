@@ -45,6 +45,22 @@ object BaseConverter {
         return Pair(integralDecimal, fractionalDecimal)
     }
 
+    /** Splits "-101" into true and "101". A minus is allowed at the front, in every base. */
+    fun splitSign(input: String): Pair<Boolean, String> =
+        if (input.startsWith("-")) true to input.substring(1) else false to input
+
+    /** Puts the minus back, except in front of zero. */
+    fun signed(negative: Boolean, magnitude: String): String =
+        if (negative && magnitude.any { it != '0' && it != '.' }) "-$magnitude" else magnitude
+
+    /** The value of a number in any base, sign included. */
+    fun toSignedDecimal(input: String, fromBase: NumberBase): BigDecimal {
+        val (negative, magnitude) = splitSign(input)
+        val (integral, fractional) = toBaseTen(magnitude, fromBase)
+        val value = BigDecimal(integral).add(fractional ?: BigDecimal.ZERO)
+        return if (negative) value.negate() else value
+    }
+
     /**
      * Converts a decimal number to any base.
      *
@@ -172,14 +188,17 @@ object BaseConverter {
             NumberBase.HEXADECIMAL -> "0123456789ABCDEFabcdef."
         }
 
+        val magnitude = splitSign(input).second
+        if (magnitude.isEmpty()) return false
+
         // Check if all characters are valid
-        if (!input.all { it in validChars }) return false
+        if (!magnitude.all { it in validChars }) return false
 
         // Check for multiple decimal points
-        if (input.count { it == '.' } > 1) return false
+        if (magnitude.count { it == '.' } > 1) return false
 
         // Check for empty parts
-        val parts = input.split(".")
+        val parts = magnitude.split(".")
         if (parts.any { it.isEmpty() }) return false
 
         return true
