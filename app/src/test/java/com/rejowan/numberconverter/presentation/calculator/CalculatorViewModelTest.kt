@@ -86,21 +86,23 @@ class CalculatorViewModelTest {
     }
 
     @Test
-    fun `onInput1Changed filters invalid characters for binary`() = runTest {
+    fun `onInput1Changed reports invalid characters for binary`() = runTest {
         viewModel.onInput1BaseChanged(NumberBase.BINARY)
         viewModel.onInput1Changed("10102")
 
         val state = viewModel.uiState.value
-        assertEquals("1010", state.input1)  // '2' should be filtered out
+        assertEquals("10102", state.input1)  // kept and reported, not dropped
+        assertNotNull(state.validation1Error)
     }
 
     @Test
-    fun `onInput2Changed filters invalid characters for octal`() = runTest {
+    fun `onInput2Changed reports invalid characters for octal`() = runTest {
         viewModel.onInput2BaseChanged(NumberBase.OCTAL)
         viewModel.onInput2Changed("789")
 
         val state = viewModel.uiState.value
-        assertEquals("7", state.input2)  // '8' and '9' should be filtered out
+        assertEquals("789", state.input2)  // kept and reported, not dropped
+        assertNotNull(state.validation2Error)
     }
 
     @Test
