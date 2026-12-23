@@ -19,13 +19,27 @@ object NumberInput {
         // A typed comma means the point. A pasted number may be grouped.
         if (added.length <= 1) return text.replace(',', '.')
         if (added.none { it == ',' || it == '.' }) return text
+        // Signs that were already there are left alone.
+        if (kept(previous, now).any { it == ',' || it == '.' }) return text
         return ungroup(text, decimalSeparator)
     }
 
-    private fun added(previous: String, now: String): String {
+    private fun added(previous: String, now: String): String = now.substring(addedRange(previous, now))
+
+    private fun kept(previous: String, now: String): String = now.removeRange(addedRange(previous, now))
+
+    private fun addedRange(previous: String, now: String): IntRange {
         val start = previous.commonPrefixWith(now).length
         val end = previous.substring(start).commonSuffixWith(now.substring(start)).length
-        return now.substring(start, now.length - end)
+        return start until now.length - end
+    }
+
+    /** Whether [sign] stands between groups of digits, as in 1,234,567 or 12,34,567. */
+    private fun groups(whole: String, sign: Char): Boolean {
+        val parts = whole.removePrefix("-").split(sign)
+        return parts.first().length in 1..3 &&
+            parts.drop(1).all { it.length in 2..3 } &&
+            parts.last().length == 3
     }
 
     private fun ungroup(text: String, decimalSeparator: Char): String {
@@ -35,13 +49,17 @@ object NumberInput {
             // Both signs: the last one is the point, the others group.
             commas > 0 && points > 0 -> {
                 val point = maxOf(text.lastIndexOf(','), text.lastIndexOf('.'))
-                text.substring(0, point).filterNot { it == ',' || it == '.' } +
-                    "." + text.substring(point + 1)
+                val grouping = if (text[point] == '.') ',' else '.'
+                val whole = text.substring(0, point)
+                if (text[point] in whole || !groups(whole, grouping)) text
+                else whole.filterNot { it == grouping } + "." + text.substring(point + 1)
             }
-            commas > 1 -> text.replace(",", "")
-            points > 1 -> text.replace(".", "")
-            // One comma could be either, so the phone's language decides.
-            commas == 1 -> text.replace(",", if (decimalSeparator == ',') "." else "")
+            commas > 1 -> if (groups(text, ',')) text.replace(",", "") else text
+            points > 1 -> if (groups(text, '.')) text.replace(".", "") else text
+            // One comma could be either when three digits follow it, so the phone's language decides.
+            commas == 1 ->
+                if (decimalSeparator != ',' && groups(text, ',')) text.replace(",", "")
+                else text.replace(',', '.')
             else -> text
         }
     }

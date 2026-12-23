@@ -50,4 +50,18 @@ class NumberInputTest {
         assertEquals("5-3", NumberInput.read("5-", "5-3", english))
         assertEquals("12", paste("  12\n", english))
     }
+
+    @Test
+    fun `a paste does not remove a point that was already there`() {
+        assertEquals("1.234.5", NumberInput.read("1.", "1.234.5", english))
+        assertEquals("2.5.25", NumberInput.read("2.5", "2.5.25", english))
+    }
+
+    @Test
+    fun `signs that do not group digits are not removed`() {
+        assertEquals("1.2.3", paste("1.2.3", english))
+        assertEquals("1,2,3", paste("1,2,3", english))
+        assertEquals("1,2,3.5", paste("1,2,3.5", english))
+        assertEquals("1.5", paste("1,5", english))
+    }
 }

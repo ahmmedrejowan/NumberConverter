@@ -179,9 +179,9 @@ class ConverterViewModelTest {
     fun `onInputChanged reads points used for grouping in a paste`() = runTest {
         stubValidationRejects()
 
-        viewModel.onInputChanged("1.2.3")
+        viewModel.onInputChanged("1.234.567")
 
-        assertEquals("123", viewModel.uiState.value.input)
+        assertEquals("1234567", viewModel.uiState.value.input)
     }
 
     @Test
