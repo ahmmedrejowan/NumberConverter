@@ -170,7 +170,8 @@ class CalculatorViewModel(
                             input2Base = currentState.input2Base,
                             operation = currentState.operation,
                             outputBase = currentState.outputBase,
-                            result = result
+                            result = result,
+                            decimalPlaces = decimalPlaces
                         )
                     } catch (e: Exception) {
                         null

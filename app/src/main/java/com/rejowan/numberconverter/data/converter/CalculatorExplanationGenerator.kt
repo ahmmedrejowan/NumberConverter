@@ -24,7 +24,8 @@ object CalculatorExplanationGenerator {
         input2Base: NumberBase,
         operation: Operation,
         outputBase: NumberBase,
-        result: String
+        result: String,
+        decimalPlaces: Int = 15
     ): CalculatorExplanation {
         // Convert inputs to decimal for explanation
         val decimal1 = BaseConverter.toSignedDecimal(input1, input1Base)
@@ -40,7 +41,7 @@ object CalculatorExplanationGenerator {
         } else null
 
         val operationExplanation = generateOperationExplanation(
-            decimal1, decimal2, operation, input1Base, input2Base
+            decimal1, decimal2, operation, input1Base, input2Base, decimalPlaces
         )
 
         val outputConversion = if (outputBase != NumberBase.DECIMAL) {
@@ -137,14 +138,18 @@ object CalculatorExplanationGenerator {
         value2: BigDecimal,
         operation: Operation,
         input1Base: NumberBase,
-        input2Base: NumberBase
+        input2Base: NumberBase,
+        decimalPlaces: Int
     ): OperationExplanation {
-        val result = when (operation) {
+        val exact = when (operation) {
             Operation.ADD -> value1.add(value2)
             Operation.SUBTRACT -> value1.subtract(value2)
             Operation.MULTIPLY -> value1.multiply(value2)
-            Operation.DIVIDE -> value1.divide(value2, 20, RoundingMode.HALF_UP)
+            Operation.DIVIDE -> value1.divide(value2, decimalPlaces + 5, RoundingMode.HALF_UP)
         }
+        // The answer has this many places, so the working stops there too.
+        val cutOff = exact.stripTrailingZeros().scale() > decimalPlaces
+        val result = if (cutOff) exact.setScale(decimalPlaces, RoundingMode.DOWN) else exact
 
         val description = buildAnnotatedString {
             append("Perform ${operation.displayName} in Decimal:\n\n")
@@ -169,6 +174,7 @@ object CalculatorExplanationGenerator {
             withStyle(SpanStyle(color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)) {
                 append(formatDecimal(result))
             }
+            if (cutOff) append(" (cut off after $decimalPlaces places)")
         }
 
         return OperationExplanation(

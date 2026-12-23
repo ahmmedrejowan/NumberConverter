@@ -90,7 +90,7 @@ object ExplanationGenerator {
         val result = if (toBase != NumberBase.DECIMAL) {
             convertFromDecimalFractional(decimalValue, toBase, decimalPlaces, steps)
         } else {
-            decimalValue.toString().substring(2) // Remove "0."
+            decimalValue.toPlainString().removePrefix("0.").trimEnd('0').ifEmpty { "0" }
         }
 
         val resultString = buildAnnotatedString {
@@ -191,7 +191,7 @@ object ExplanationGenerator {
 
             result = result.add(contribution)
 
-            calculations.add("($char × ${fromBase.value}^-$position) ≈ ${contribution.setScale(10, RoundingMode.HALF_UP)}")
+            calculations.add("($char × ${fromBase.value}^-$position) = ${contribution.plain()}")
         }
 
         val calculationStep = buildAnnotatedString {
@@ -201,7 +201,7 @@ object ExplanationGenerator {
             }
             append("\nSum: ")
             withStyle(SpanStyle(color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)) {
-                append(result.setScale(10, RoundingMode.HALF_UP).toString())
+                append(result.plain())
             }
         }
 
@@ -282,13 +282,13 @@ object ExplanationGenerator {
         val result = StringBuilder()
         var places = 0
 
-        while (fraction > BigDecimal.ZERO && places < decimalPlaces && places < 10) {
+        while (fraction > BigDecimal.ZERO && places < decimalPlaces) {
             fraction = fraction.multiply(base)
             val digit = fraction.toInt()
             val digitChar = digitValueToChar(digit)
             result.append(digitChar)
 
-            multiplications.add("${fraction.subtract(digit.toBigDecimal()).setScale(6, RoundingMode.HALF_UP)} × ${toBase.value} = ${fraction.setScale(6, RoundingMode.HALF_UP)} → digit: $digitChar")
+            multiplications.add("${fraction.divide(base).plain()} × ${toBase.value} = ${fraction.plain()} → digit: $digitChar")
 
             fraction = fraction.subtract(digit.toBigDecimal())
             places++
@@ -303,6 +303,7 @@ object ExplanationGenerator {
             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                 append(result.toString())
             }
+            if (fraction > BigDecimal.ZERO) append(" (cut off after $decimalPlaces places)")
         }
 
         steps.add(Step(stepNumber = steps.size + 1, description = multiplicationStep, result = result.toString()))
@@ -379,4 +380,7 @@ object ExplanationGenerator {
             else -> throw IllegalArgumentException("Invalid digit value: $value")
         }
     }
+
+    private fun BigDecimal.plain(): String =
+        if (signum() == 0) "0" else stripTrailingZeros().toPlainString()
 }
