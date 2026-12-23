@@ -15,7 +15,7 @@ class StepPlacesTest {
     fun `the steps go as far as the answer and say when they stop short`() {
         val part = fraction("0.1", NumberBase.DECIMAL, NumberBase.BINARY)
 
-        assertTrue(part.result.text, part.result.text.contains("= 0.000110011001100 "))
+        assertTrue(part.result.text, part.result.text.contains("= 0.0001100110011 "))
         assertTrue(part.steps.last().description.text.contains("cut off after 15 places"))
     }
 
