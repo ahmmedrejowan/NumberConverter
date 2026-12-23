@@ -89,14 +89,22 @@ object CalculatorExplanationGenerator {
 
         integral.reversed().forEachIndexed { index, char ->
             val digitValue = charToDigitValue(char, fromBase)
-            val positionValue = Math.pow(fromBase.value.toDouble(), index.toDouble()).toLong()
-            val contribution = digitValue * positionValue
+            val contribution = digitValue.toBigInteger() * fromBase.value.toBigInteger().pow(index)
             calculations.add("$char × ${fromBase.value}^$index = $contribution")
+        }
+
+        calculations.reverse()
+
+        var positionValue = BigDecimal.ONE
+        parts.getOrNull(1)?.forEachIndexed { index, char ->
+            positionValue = positionValue.divide(fromBase.value.toBigDecimal())
+            val contribution = charToDigitValue(char, fromBase).toBigDecimal() * positionValue
+            calculations.add("$char × ${fromBase.value}^-${index + 1} = ${formatDecimal(contribution)}")
         }
 
         val calculationStep = buildAnnotatedString {
             append("Using positional notation:\n")
-            calculations.reversed().forEach { calc ->
+            calculations.forEach { calc ->
                 append("  $calc\n")
             }
             append("\nResult: ")

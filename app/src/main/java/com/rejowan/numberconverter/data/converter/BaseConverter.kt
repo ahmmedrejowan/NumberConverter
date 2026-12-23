@@ -35,7 +35,8 @@ object BaseConverter {
             var divisor = BigDecimal.ONE
 
             fraction.forEach { char ->
-                divisor = divisor.divide(fromBase.value.toBigDecimal(), 50, RoundingMode.HALF_UP)
+                // Always exact: these bases are made of twos and fives.
+                divisor = divisor.divide(fromBase.value.toBigDecimal())
                 val digitValue = charToDigitValue(char, fromBase)
                 result = result.add(digitValue.toBigDecimal().multiply(divisor))
             }

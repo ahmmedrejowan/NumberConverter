@@ -186,7 +186,7 @@ object ExplanationGenerator {
         input.forEachIndexed { index, char ->
             val position = index + 1
             val digitValue = charToDigitValue(char, fromBase)
-            val positionValue = BigDecimal.ONE.divide(base.pow(position), 50, RoundingMode.HALF_UP)
+            val positionValue = BigDecimal.ONE.divide(base.pow(position))
             val contribution = digitValue.toBigDecimal() * positionValue
 
             result = result.add(contribution)
