@@ -193,14 +193,9 @@ class ValidateInputUseCaseTest {
     }
 
     @Test
-    fun `input ending with decimal point is valid if rest is valid`() {
+    fun `input ending with decimal point is valid`() {
         val result = useCase("123.", NumberBase.DECIMAL)
-        // This depends on BaseConverter implementation - checking actual behavior
-        if (result.isValid) {
-            assertTrue(result.isValid)
-        } else {
-            assertTrue(result.isValid)
-        }
+        assertTrue(result.isValid)
     }
 
     @Test
